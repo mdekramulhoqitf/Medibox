@@ -89,7 +89,7 @@ async function android() {
   snap('hear'); console.log('ok  porikkha:', [...seen]); assert.ok(playing, 'kono shobdo cholche na'); await p.evaluate(() => goBack());
 
   // Internet bondho, voice namano nei: tobuo chup thaka jabe na
-  await wait(1000); sh(`am stopservice ${PKG}/.SpeakService`); sh('cmd connectivity airplane-mode enable'); await wait(3000);
+  await wait(1000); sh(`am stopservice ${PKG}/.SpeakService || true`); sh('cmd connectivity airplane-mode enable'); await wait(3000);
   await p.click('nav button:nth-child(5)'); await p.click('#hear'); const off = new Set();
   for (let i = 0; i < 40 && ![...off].some(x => /অ্যালার্ম বাজছে/.test(x)); i++) { await wait(1000); off.add(await p.locator('#said').innerText()); }
   snap('offline'); console.log('ok  internet chara:', [...off]); assert.ok([...off].some(x => /অ্যালার্ম বাজছে|এখন বলছি/.test(x)));
