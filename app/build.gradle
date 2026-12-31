@@ -1,6 +1,6 @@
 plugins { id 'com.android.application' version '8.7.3' }
 android {
-    namespace 'bd.monekoro'
+    namespace 'bd.monekoro' // id bodlabe na: bodlale notun app hishebe boshbe, purono data harabe
     compileSdk 34
     defaultConfig { applicationId 'bd.monekoro'; minSdk 26; targetSdk 34; versionCode 3; versionName '1.2' }
     // Protibar eki key, tai notun version purono tar upore install hobe, data muchbe na.

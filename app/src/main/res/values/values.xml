@@ -1,5 +1,5 @@
 <resources>
-  <string name="app">মনে করো</string>
+  <string name="app">Medibox</string>
   <color name="brand">#2F3A34</color>
   <color name="bg">#F4F5F4</color>
   <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
