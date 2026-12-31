@@ -4,6 +4,7 @@ import android.app.*;
 import android.content.*;
 import android.content.pm.ApplicationInfo;
 import android.graphics.Bitmap;
+import android.media.AudioManager;
 import android.net.Uri;
 import android.os.*;
 import android.provider.MediaStore;
@@ -41,7 +42,7 @@ public final class MainActivity extends Activity {
         if (tts != null) tts.shutdown();
         tts = new TextToSpeech(this, s -> web.post(() -> {
             if (tts == null) return;
-            voice = s == TextToSpeech.SUCCESS && SpeakService.bangla(tts) ? 1 : 0;
+            voice = s == TextToSpeech.SUCCESS && SpeakService.installed(tts) ? 1 : 0;
             refresh();
         }), SpeakService.GOOGLE_TTS);
         refresh();
@@ -113,6 +114,8 @@ public final class MainActivity extends Activity {
                     .put("again", Alarms.prefs(c).getBoolean("again", true))
                     .put("notif", Alarms.notes(c).areNotificationsEnabled())
                     .put("battery", pm.isIgnoringBatteryOptimizations(c.getPackageName()))
+                    .put("quiet", Alarms.notes(c).getCurrentInterruptionFilter() == NotificationManager.INTERRUPTION_FILTER_NONE)
+                    .put("vol", (double) audio().getStreamVolume(AudioManager.STREAM_ALARM) / audio().getStreamMaxVolume(AudioManager.STREAM_ALARM))
                     .put("voice", voice).toString();
         }
 
@@ -136,13 +139,24 @@ public final class MainActivity extends Activity {
             go(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null), Settings.ACTION_SETTINGS);
         }
 
+        private AudioManager audio() { return (AudioManager) c.getSystemService(Context.AUDIO_SERVICE); }
+
+        @JavascriptInterface public void louder() {
+            AudioManager a = audio();
+            try { a.setStreamVolume(AudioManager.STREAM_ALARM, (int) Math.ceil(a.getStreamMaxVolume(AudioManager.STREAM_ALARM) * 0.8), AudioManager.FLAG_SHOW_UI); }
+            catch (SecurityException e) { go(new Intent(Settings.ACTION_SOUND_SETTINGS), Settings.ACTION_SETTINGS); } // Do Not Disturb badha dile
+        }
+        @JavascriptInterface public String said() { return SpeakService.state; }
+
         @JavascriptInterface public void test() {
+            SpeakService.state = "";
             String n = Alarms.name(c);
             Alarms.speak(c, (n.isEmpty() ? "" : n + ", ") + "এখন " + Reminder.clock(LocalTime.now()) + " বাজে। আমি এভাবে তোমাকে ওষুধের কথা মনে করিয়ে দেব।");
         }
 
         @JavascriptInterface public void open(String what) {
-            if (what.equals("notif"))
+            if (what.equals("quiet")) go(new Intent("android.settings.ZEN_MODE_SETTINGS"), Settings.ACTION_SOUND_SETTINGS);
+            else if (what.equals("notif"))
                 go(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, c.getPackageName()), Settings.ACTION_SETTINGS);
             else if (what.equals("battery"))
                 go(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + c.getPackageName())), Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);

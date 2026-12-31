@@ -259,7 +259,7 @@ const ico=(n,c='')=>`<svg class="${c}" aria-hidden="true"><use href="#${n}"/></s
 const FOOD=[['','যেকোনো সময়'],['before','খাওয়ার আগে'],['after','খাওয়ার পর']], food=r=>r.food?' · '+FOOD.find(x=>x[0]===r.food)[1]:'';
 const item=e=>D.items.find(r=>r.id===e.key.split('|')[0]);
 const plus=(d,n)=>{const[y,m,x]=d.split('-');return iso(new Date(y,m-1,+x+n))};
-let D,cur,sure,tab='today';
+let D,cur,sure,tab='today',said='',hearing;
 
 function refresh(){
   D=JSON.parse(App.load());
@@ -275,14 +275,14 @@ function refresh(){
   $('today').innerHTML=D.today.map((e,i)=>`<button class="card row ${e.done?'done':''}" aria-pressed="${e.done}" onclick="tick(${i})">${art(item(e))}<span class="t"><b>${esc(e.title)}</b><small>${hm(e.time)}${food(item(e))}</small></span><span class="check">${ico('i-check','i')}</span></button>`).join('');
   $('all').innerHTML=D.items.map((r,i)=>`<button class="card row" onclick="openForm(${i})">${art(r)}<span class="t"><b>${esc(r.title)}</b><small>${r.next?rule(r):'শেষ হয়ে গেছে'}</small>${r.stock>=0?`<small>আছে ${bn(r.stock)}টা</small>`:''}</span>${ico('i-go','i go')}</button>`).join('')
     ||`<div class="card empty">${ico('d-med')}এখনো কিছু যোগ করা হয়নি।</div>`;
-  const bad=[!D.notif&&['নোটিফিকেশন বন্ধ আছে, তাই রিমাইন্ডার দেখা যাবে না।','notif','চালু করো'],D.voice===0&&['ফোনে বাংলা ভয়েস নেই। এখন কথার বদলে অ্যালার্ম বাজবে।','voice','বাংলা ভয়েস নামাও'],!D.battery&&['ফোন যেন অ্যাপটাকে বন্ধ করে না দেয়, সেই অনুমতি দাও।','battery','অনুমতি দাও']].filter(Boolean);
-  const fix=w=>`${w[0]}<br><button onclick="App.open('${w[1]}')">${w[2]}</button>`;
+  const bad=[!D.notif&&['নোটিফিকেশন বন্ধ আছে, তাই রিমাইন্ডার দেখা যাবে না।','notif','চালু করো'],D.quiet&&['ফোন পুরো চুপ করানো আছে (Do Not Disturb), তাই অ্যালার্মও বাজবে না।','quiet','বন্ধ করো'],D.vol<.4&&['ফোনের অ্যালার্ম ভলিউম খুব কম, তাই কথা শোনা যাবে না।','louder','ভলিউম বাড়াও'],D.voice===0&&['ফোনে বাংলা ভয়েস নামানো নেই, তাই কথার বদলে অ্যালার্ম বাজতে পারে।','voice','বাংলা ভয়েস নামাও'],!D.battery&&['ফোন যেন অ্যাপটাকে বন্ধ করে না দেয়, সেই অনুমতি দাও।','battery','অনুমতি দাও']].filter(Boolean);
+  const fix=w=>`${w[0]}<br><button onclick="${w[1]==='louder'?'App.louder();refresh()':`App.open('${w[1]}')`}">${w[2]}</button>`;
   const low=D.items.findIndex(r=>r.low);
   $('warn').hidden=!home||!bad.length&&low<0;
   $('warn').innerHTML=bad.length?fix(bad[0]):low<0?'':`${esc(D.items[low].low)}<br><button onclick="openForm(${low},true)">কিনেছি, নতুন হিসাব লেখো</button>`;
   const c=D.card;$('sos').hidden=!c.phone;$('sos').textContent=(c.who||'জরুরি নম্বর')+' · কল করো';$('cdoc').hidden=!c.dphone;
   drawRep();drawList();
-  $('checks').innerHTML=`<label class="card set sw"><input type="checkbox" id="again" ${D.again?'checked':''} onchange="App.setAgain(this.checked);refresh()"><span><b>না খেলে আবার বলবে</b><br>টিক না দিলে ১০ মিনিট পর পর আরও ৩ বার।</span></label>`+'<div class="card set"><b>ভয়েস পরীক্ষা</b><p>শব্দ কম হলে ফোনের অ্যালার্ম ভলিউম বাড়াও।</p><button class="link" onclick="App.test()">এখন বলে শোনাও</button></div>'
+  $('checks').innerHTML=`<label class="card set sw"><input type="checkbox" id="again" ${D.again?'checked':''} onchange="App.setAgain(this.checked);refresh()"><span><b>না খেলে আবার বলবে</b><br>টিক না দিলে ১০ মিনিট পর পর আরও ৩ বার।</span></label>`+'<div class="card set"><b>ভয়েস পরীক্ষা</b><p id="said" role="status">'+(said||'চাপ দিলে ৩ বার বলবে।')+'</p><button class="link" id="hear" onclick="hear()">এখন বলে শোনাও</button></div>'
     +(bad.map(w=>`<div class="card warn">${fix(w)}</div>`).join('')||`<div class="card set"><b>${D.voice===1?'সব ঠিক আছে':'বাংলা ভয়েস দেখা হচ্ছে…'}</b></div>`);
 }
 function rule(r){
@@ -401,7 +401,11 @@ function report(){
     ...sec('ওষুধ খাওয়া (গত ৩০ দিন):',l.length?[bn(l.length)+' বারের মধ্যে '+bn(l.filter(h=>h.d).length)+' বার ('+bn(pct(l))+'%)']:[]),
     ...Object.keys(VIT).flatMap(k=>sec(VIT[k][0]+':',last(k)))].join('\n');
 }
-function openSet(){$('name').value=D.name;$('set').hidden=false}
+function hear(){
+  App.test();clearInterval(hearing);let n=0;
+  hearing=setInterval(()=>{said=App.said();$('said').textContent=said||'একটু অপেক্ষা করো…';if(++n>80)clearInterval(hearing)},500);
+}
+function openSet(){said='';refresh();$('name').value=D.name;$('set').hidden=false}
 function goBack(){
   const s=document.querySelector('.sheet:not([hidden])');if(s){s.hidden=true;refresh();return true}
   if(tab!=='today'){show('today');return true}

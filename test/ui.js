@@ -79,6 +79,15 @@ async function android() {
   console.log(await p.evaluate(() => [location.href, document.readyState, document.body.innerText.slice(0, 80)]));
   await flow(p, async n => { await wait(2500); snap(n); });
 
+  // Voice: volume kom hole janay, chap dile asolei kono shobdo chole kina
+  const vol = n => sh(`cmd media_session volume --stream 4 --set ${n}`), L = () => p.evaluate(() => JSON.parse(App.load()));
+  vol(1); await p.evaluate(() => { show('today'); }); assert.match(await p.locator('#warn').innerText(), /ভলিউম/); await wait(1500); snap('volume');
+  await p.click('#warn button'); await wait(1500); let l = await L(); assert.ok(l.vol >= .7, 'volume bareni ' + l.vol);
+  console.log('ok  volume', l.vol, '| voice namano:', l.voice);
+  await p.click('nav button:nth-child(5)'); await p.click('#hear'); const seen = new Set(); let playing = false;
+  for (let i = 0; i < 25 && !playing; i++) { await wait(1000); seen.add(await p.locator('#said').innerText()); playing = sh('dumpsys audio').split('\n').some(x => /state:started/.test(x) && /USAGE_ALARM/.test(x)); }
+  snap('hear'); console.log('ok  porikkha:', [...seen]); assert.ok(playing, 'kono shobdo cholche na'); await p.evaluate(() => goBack());
+
   // Asol alarm: 9:30 er oshudh, app background e
   await p.evaluate(j => App.save(JSON.stringify({ id: 'z', title: 'লোসারটান', med: true, repeat: 'daily', days: [], every: 2, start: '2027-01-10', before: false, times: ['09:30'], until: '', food: 'before', photo: j, stock: 3, dose: 1 })), JPG);
   sh('input keyevent 3');
