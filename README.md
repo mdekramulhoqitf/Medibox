@@ -1,18 +1,96 @@
-# মনে করো (Medibox)
+<div align="center">
 
-Offline Android app (Android 8+). Oshudh ar kajer kotha Banglay bole mone koray. Internet permission nei, shob data phone ei thake.
+# 💊 মনে করো
 
-## Phone e install
-1. Phone er browser e [Releases](../../releases/latest) kholo, `MoneKoro.apk` namao.
-2. File ta kholo. "Unknown apps" er kotha bolle **Settings > Allow from this source** on kore abar **Install** chapo.
-3. App khule notification ar battery permission dao.
+**সময় হলে ফোন নিজেই বাংলায় বলে দেবে: "তোমার ওষুধ খাওয়ার সময় হয়েছে।"**
 
-## Ki ki ache
-- Somoy hole Banglay bole, tick na dile 10 minute por por aro 3 bar bole
-- Oshudher stock komle janay, course shesh hole nijei thame
-- Khaoar age/pore, oshudher chobi, mukhe bole nam lekha
-- 7/30 diner report, pressure/sugar/ojon er hishab, joruri card ar call, daktarke report pathano
+Android 8 বা তার উপরে · ইন্টারনেট লাগে না · অ্যাকাউন্ট লাগে না
 
-## APK banano
-Push korlei GitHub Actions APK banay, ar emulator e `test/ui.js` diye shob feature test kore.
-Signing key `app/app.keystore` repo te nei, `KEYSTORE_B64` secret e ache. Key ta harale notun version purono tar upore install hobe na, tai backup rakho.
+### [⬇️ অ্যাপ ডাউনলোড করো](https://github.com/mdekramulhoqitf/Medibox/releases/latest/download/MoneKoro.apk)
+
+<img src="docs/home.png" width="250" alt="আজকের ওষুধ ও খেয়েছি বোতাম"> <img src="docs/add.png" width="250" alt="নতুন রিমাইন্ডার যোগ করা"> <img src="docs/health.png" width="250" alt="স্বাস্থ্য পাতা">
+
+</div>
+
+## 📲 ফোনে ইনস্টল
+
+1. ফোন থেকে উপরের **অ্যাপ ডাউনলোড করো** লিংকে চাপ দাও। `MoneKoro.apk` নামবে।
+2. ফাইলটা খোলো। না পেলে ফোনের **Files > Downloads** এ দেখো।
+3. ফোন বাধা দিলে **Settings** এ গিয়ে **Allow from this source** চালু করো, তারপর ফিরে এসো।
+4. **Install** চাপো। Play Protect সাবধান করলে **More details > Install anyway** চাপো। অ্যাপটা Play Store এ নেই, তাই এমন দেখায়।
+5. **Open** চাপো।
+
+> ফোনভেদে লেখাগুলো একটু আলাদা হতে পারে। iPhone এ অ্যাপটা চলবে না।
+
+## ✅ প্রথমবার খুলে যা করবে
+
+| কাজ | কোথায় | কেন |
+|---|---|---|
+| নোটিফিকেশনে **Allow** দাও | অ্যাপ খুললেই চাইবে | না দিলে রিমাইন্ডার দেখা যাবে না |
+| ব্যাটারির অনুমতি দাও | প্রথম পাতার **অনুমতি দাও** | না দিলে ফোন অ্যাপটা বন্ধ করে দিতে পারে |
+| নিজের নাম লেখো | **সেটিংস** | অ্যাপ নাম ধরে ডাকবে |
+| ভয়েস শুনে দেখো | **সেটিংস > এখন বলে শোনাও** | শব্দ কম হলে ফোনের **অ্যালার্ম ভলিউম** বাড়াও |
+
+**Xiaomi, Oppo, Vivo বা Realme ফোনে** আরও দুটো কাজ লাগতে পারে: ফোনের Settings > Apps > মনে করো তে গিয়ে **Autostart** চালু করো, আর Battery তে **No restrictions** দাও।
+
+> [!IMPORTANT]
+> আসল ওষুধ লেখার আগে ৩ মিনিট পরের একটা রিমাইন্ডার দিয়ে স্ক্রিন বন্ধ করে দেখো, ঠিকমতো বাজে কি না। প্রথম কয়েক দিন পাশাপাশি অন্য একটা অ্যালার্মও রাখো।
+
+## 📖 কীভাবে চালাবে
+
+**নতুন ওষুধ যোগ করতে**
+
+1. নিচের সবুজ **+** চাপো।
+2. ওষুধের নাম লেখো, অথবা 🎤 চেপে মুখে বলো।
+3. **সকাল, দুপুর, রাত** থেকে সময় বেছে নাও। অন্য সময় লাগলে **+ অন্য সময়** চাপো।
+4. **সেভ করো** চাপো।
+
+**ওষুধের সময় হলে**
+
+- ফোন তিনবার বলে দেবে, আর নোটিফিকেশন আসবে।
+- খাওয়া হলে **খেয়েছি** চাপো। পরে খেলে **১০ মিনিট পরে** চাপো।
+- কিছু না চাপলে ১০ মিনিট পর পর আরও ৩ বার বলবে।
+- ভুলে টিক দিলে তালিকায় আবার চাপ দাও, টিক উঠে যাবে।
+
+**বদলাতে বা মুছতে:** নিচের **সব** এ গিয়ে ওষুধটার উপর চাপ দাও।
+
+## ✨ কী কী আছে
+
+<div align="center">
+<img src="docs/all.png" width="250" alt="সব রিমাইন্ডারের তালিকা"> <img src="docs/report.png" width="250" alt="৭ ও ৩০ দিনের রিপোর্ট"> <img src="docs/vitals.png" width="250" alt="প্রেসার, সুগার ও ওজনের হিসাব">
+</div>
+
+| | |
+|---|---|
+| 📦 **স্টক** | ৫ দিনের কম ওষুধ থাকলে কিনতে মনে করাবে |
+| 🍽️ **খাওয়ার আগে না পরে** | রিমাইন্ডারের সাথে সেটাও বলবে |
+| 📅 **কোর্স** | ৫, ৭, ১৪ বা ৩০ দিন পর নিজেই থামবে |
+| 📷 **ওষুধের ছবি** | ছবি দেখে ওষুধ চেনা যাবে |
+| 📊 **রিপোর্ট** | গত ৭ ও ৩০ দিনে কতটা খাওয়া হলো, কোনটা বাদ পড়ল |
+| ❤️ **প্রেসার, সুগার, ওজন** | মেপে লিখে রাখা যায় |
+| 🚑 **জরুরি কার্ড** | রক্তের গ্রুপ, রোগ, অ্যালার্জি, আর এক চাপে কলের স্ক্রিন |
+| 📤 **ডাক্তারকে পাঠাও** | পুরো হিসাব WhatsApp বা অন্য অ্যাপে পাঠানো যায় |
+
+## 🛠️ সমস্যা হলে
+
+| সমস্যা | সমাধান |
+|---|---|
+| কথা না বলে অ্যালার্ম বাজে | ফোনে বাংলা ভয়েস নেই। প্রথম পাতার **বাংলা ভয়েস নামাও** চেপে একবার ইন্টারনেট দিয়ে নামাও |
+| রিমাইন্ডার আসে না | নোটিফিকেশন, ব্যাটারি আর Autostart এর অনুমতি আবার দেখো |
+| **App not installed** | আগের "মনে করো" মুছে আবার ইনস্টল করো। এতে আগের রিমাইন্ডারগুলোও মুছে যাবে |
+| **Problem parsing the package** | ফাইলটা পুরো নামেনি, অথবা ফোন Android 8 এর নিচে। আবার নামিয়ে দেখো |
+
+## 🔒 তোমার তথ্য
+
+অ্যাপটার ইন্টারনেট ব্যবহারের অনুমতিই নেই। ওষুধ, রোগ আর ফোন নম্বর অ্যাপ নিজে কোথাও পাঠায় না। তুমি **ডাক্তারকে পাঠাও** চাপলে তবেই হিসাবটা যায়। ফোনে Google backup চালু থাকলে Android অ্যাপের তথ্য তোমার Google অ্যাকাউন্টে জমা রাখতে পারে।
+
+অ্যাপটা শুধু মনে করিয়ে দেয়। কোন ওষুধ কখন খাবে, সেটা ডাক্তারের কথামতো ঠিক করো।
+
+<details>
+<summary><b>👩‍💻 ডেভেলপারদের জন্য</b></summary>
+
+- Java আর একটা WebView দিয়ে বানানো, বাইরের কোনো লাইব্রেরি নেই। UI আছে [`index.html`](app/src/main/assets/index.html) এ, অ্যালার্মের কোড [`Alarms.java`](app/src/main/java/bd/monekoro/Alarms.java) এ।
+- প্রতি push এ GitHub Actions APK বানায়, তারপর Android 14 emulator এ [`test/ui.js`](test/ui.js) চালায়। APK থাকে ওই run এর **Artifacts** এ।
+- Signing key repo তে নেই, `KEYSTORE_B64` secret এ আছে। Fork থেকে বানানো APK তাই আসলটার উপরে আপডেট হিসেবে ইনস্টল হবে না।
+
+</details>
