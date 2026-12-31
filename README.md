@@ -8,7 +8,7 @@ Android 8 বা তার উপরে · ইন্টারনেট লাগ
 
 ### [⬇️ অ্যাপ ডাউনলোড করো](https://github.com/mdekramulhoqitf/Medibox/releases/latest/download/MoneKoro.apk)
 
-<img src="docs/home.png" width="250" alt="আজকের ওষুধ ও খেয়েছি বোতাম"> <img src="docs/add.png" width="250" alt="নতুন রিমাইন্ডার যোগ করা"> <img src="docs/health.png" width="250" alt="স্বাস্থ্য পাতা">
+<img src="docs/home.png" width="31%" alt="আজকের ওষুধ ও খেয়েছি বোতাম"> <img src="docs/add.png" width="31%" alt="নতুন রিমাইন্ডার যোগ করা"> <img src="docs/health.png" width="31%" alt="স্বাস্থ্য পাতা">
 
 </div>
 
@@ -57,7 +57,7 @@ Android 8 বা তার উপরে · ইন্টারনেট লাগ
 ## ✨ কী কী আছে
 
 <div align="center">
-<img src="docs/all.png" width="250" alt="সব রিমাইন্ডারের তালিকা"> <img src="docs/report.png" width="250" alt="৭ ও ৩০ দিনের রিপোর্ট"> <img src="docs/vitals.png" width="250" alt="প্রেসার, সুগার ও ওজনের হিসাব">
+<img src="docs/all.png" width="31%" alt="সব রিমাইন্ডারের তালিকা"> <img src="docs/report.png" width="31%" alt="৭ ও ৩০ দিনের রিপোর্ট"> <img src="docs/vitals.png" width="31%" alt="প্রেসার, সুগার ও ওজনের হিসাব">
 </div>
 
 | | |
