@@ -49,7 +49,8 @@ public final class SpeakService extends Service {
         text = i.getStringExtra("text");
         h.removeCallbacksAndMessages(null);
         if (tts != null) tts.stop();
-        beeped = false;
+        if (ring != null) { ring.stop(); ring = null; }
+        beeped = ringing = false;
         // Phone call cholle upor diye kotha bolbe na; notification thakbe.
         if (((AudioManager) getSystemService(AUDIO_SERVICE)).getMode() != AudioManager.MODE_NORMAL) {
             state = "ফোনে এখন কল চলছে, তাই বলিনি।";
@@ -59,7 +60,7 @@ public final class SpeakService extends Service {
         state = "একটু অপেক্ষা করো…";
         h.postDelayed(this::stopSelf, 120_000);
         h.postDelayed(this::ringInstead, 12_000); // voice shuru hole batil hoy
-        for (int n = 0; n < 3; n++) h.postDelayed(this::beep, n * 900);
+        for (int k = 0; k < 3; k++) h.postDelayed(this::beep, k * 900);
         h.postDelayed(() -> { beeped = true; if (ready) speak(); }, 3_000);
         if (tts == null) tts = new TextToSpeech(this, s -> h.post(() -> init(s)), GOOGLE_TTS);
         return START_NOT_STICKY;
