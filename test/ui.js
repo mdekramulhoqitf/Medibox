@@ -98,9 +98,19 @@ async function android() {
   const d = await p.evaluate(() => JSON.parse(App.load()));
   assert.equal(d.items[0].stock, 2); assert.equal(d.today[0].done, true); await p.evaluate(() => show('today')); snap('done'); console.log('ok  notification er খেয়েছি botam');
 
-  for (const [name, call, want] of [['call', () => App.dial('01700000000'), /dialer|contacts/i], ['share', () => App.share(report()), /chooser|resolver|intentresolver/i], ['camera', () => App.photo(), /camera/i]]) {
+  const shutter = async () => { // asol camera diye chobi tule form e ashe kina
+    for (let i = 0; i < 8 && !await p.evaluate(() => !!cur.photo); i++) {
+      sh('uiautomator dump /sdcard/u.xml'); const u = sh('cat /sdcard/u.xml');
+      const b = /(?:content-desc|text)="(?:Done|OK|NEXT|Next|While using the app|Shutter|Take photo)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(u);
+      if (b) sh(`input tap ${(+b[1] + +b[3]) / 2} ${(+b[2] + +b[4]) / 2}`); await wait(2500);
+    }
+    const ph = await p.evaluate(() => cur.photo); snap('camera-photo');
+    assert.match(ph, /^data:image\/jpeg;base64,/, 'camera theke chobi ashe ni'); console.log('ok  asol camera theke chobi', ph.length);
+  };
+  for (const [name, call, want] of [['call', () => App.dial('01700000000'), /dialer|contacts/i], ['share', () => App.share(report()), /chooser|resolver|intentresolver/i], ['camera', () => { openForm(); App.photo(); }, /camera/i]]) {
     await p.evaluate(call); await wait(5000); const t = top(); snap(name); assert.match(t, want); console.log('ok  ' + name, t.trim());
-    sh(`am force-stop ${/ ([\w.]+)\//.exec(t)[1]}`); sh('input keyevent 4'); sh(`am start -W -n ${PKG}/.MainActivity`); await wait(1500);
+    if (name === 'camera') await shutter();
+    sh(`am start -W -n ${PKG}/.MainActivity`); await wait(2000); // singleTask: uporer ta bondho kore app samne ane
   }
   await p.evaluate(() => App.voice()); await wait(3000); snap('voice'); console.log('..  voice:', top().trim());
   assert.deepEqual(errs, []);

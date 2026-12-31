@@ -28,14 +28,6 @@ jobs:
     needs: apk
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { n: a, build: '12414864', gpu: swiftshader_indirect, api: 34 }
-          - { n: b, build: '16970787', gpu: guest, api: 34 }
-          - { n: c, build: '16970787', gpu: swiftshader_indirect, api: 35 }
-          - { n: d, build: '13701740', gpu: swiftshader_indirect, api: 34 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -46,16 +38,16 @@ jobs:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-save playwright@1
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: ${{ matrix.api }}
+          api-level: 34
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          emulator-build: ${{ matrix.build }}
-          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim
+          # swiftshader diye WebView ankte gele emulator 37 crash kore
+          emulator-options: -no-window -gpu guest -no-snapshot -noaudio -no-boot-anim
           script: |
             adb root && sleep 5 && adb wait-for-device
             adb install app-debug.apk
             node test/ui.js
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'screenshots-${{ matrix.n }}', path: shots }
+        with: { name: screenshots, path: shots }

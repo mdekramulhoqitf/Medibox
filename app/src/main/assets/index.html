@@ -173,7 +173,7 @@ summary em{font-style:normal;color:var(--link)}
   <button onclick="openSet()"><svg class="i"><use href="#i-set"/></svg>সেটিংস</button>
 </nav>
 
-<section class="sheet" id="form" hidden>
+<section class="sheet" id="form" hidden oninput="$('err').textContent=''">
   <div class="head"><div class="bar"><button class="sq" aria-label="ফিরে যাও" onclick="goBack()"><svg class="i"><use href="#i-back"/></svg></button><h1 id="ftitle"></h1></div></div>
   <div class="body">
   <div class="pick" id="kind" role="group" aria-label="কী মনে করাতে হবে?" style="margin-top:26px"></div>
