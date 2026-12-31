@@ -76,6 +76,7 @@ async function android() {
   p.setDefaultTimeout(15000); p.on('pageerror', e => errs.push(e.message));
   const snap = n => { fs.writeFileSync(`shots/${n}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 5e7 })); };
   console.log('WebView', await p.evaluate(() => navigator.userAgent));
+  console.log(await p.evaluate(() => [location.href, document.readyState, document.body.innerText.slice(0, 80)]));
   await flow(p, async n => { await wait(400); snap(n); });
 
   // Asol alarm: 9:30 er oshudh, app background e
