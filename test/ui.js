@@ -32,7 +32,7 @@ async function flow(p, shot) {
   await p.click('#today .row'); step('1 stock kome, undo korle ferot ashe');
 
   await tab(4); await fits(); await shot('health');
-  await p.click('.grid button:nth-child(1)'); assert.match(await text('#report'), /১০০%[^]*১\/১[^]*বাদ পড়েনি/); await fits(); await shot('report'); step('7 report');
+  await p.click('.grid button:nth-child(1)'); assert.ok(await p.locator('#report').isVisible()); assert.match(await text('#report'), /১০০%[^]*১\/১[^]*বাদ পড়েনি/); await fits(); await shot('report'); step('7 report');
   await p.evaluate(() => goBack());
 
   await p.click('.grid button:nth-child(2)');
@@ -77,7 +77,7 @@ async function android() {
   const snap = n => { fs.writeFileSync(`shots/${n}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 5e7 })); };
   console.log('WebView', await p.evaluate(() => navigator.userAgent));
   console.log(await p.evaluate(() => [location.href, document.readyState, document.body.innerText.slice(0, 80)]));
-  await flow(p, async n => { await wait(400); snap(n); });
+  await flow(p, async n => { await wait(2500); snap(n); });
 
   // Asol alarm: 9:30 er oshudh, app background e
   await p.evaluate(j => App.save(JSON.stringify({ id: 'z', title: 'লোসারটান', med: true, repeat: 'daily', days: [], every: 2, start: '2027-01-10', before: false, times: ['09:30'], until: '', food: 'before', photo: j, stock: 3, dose: 1 })), JPG);
