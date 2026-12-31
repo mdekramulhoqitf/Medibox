@@ -70,7 +70,9 @@ async function android() {
   sh('settings put global auto_time 0'); sh('settings put system time_12_24 12'); sh('date 011009002027.00');
   sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`); sh(`dumpsys deviceidle whitelist +${PKG}`);
   sh(`am start -W -n ${PKG}/.MainActivity`);
-  const [dev] = await _android.devices(), p = await (await dev.webView({ pkg: PKG })).page(), errs = [];
+  const [dev] = await _android.devices(); assert.ok(dev, 'device nei'); console.log('device', dev.model(), dev.webViews().map(w => w.pkg()));
+  console.log(sh('cat /proc/net/unix | grep -a devtools || true'));
+  const p = await (await dev.webView({ pkg: PKG }, { timeout: 60000 })).page(), errs = [];
   p.setDefaultTimeout(15000); p.on('pageerror', e => errs.push(e.message));
   const snap = n => { fs.writeFileSync(`shots/${n}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 5e7 })); };
   console.log('WebView', await p.evaluate(() => navigator.userAgent));
@@ -105,4 +107,8 @@ async function android() {
   console.log('SOB THIK'); await dev.close();
 }
 module.exports = { flow, JPG };
-if (require.main === module) android().then(() => process.exit(0), e => { console.error(e); try { fs.writeFileSync('shots/fail.png', execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 5e7 })); } catch { } process.exit(1); });
+if (require.main === module) {
+  process.exitCode = 1; // majhpothe chupchap theme gele jeno pass na dekhay
+  const limit = new Promise((_, no) => setTimeout(() => no(Error('8 minute eo shesh hoyni')), 480000));
+  Promise.race([android(), limit]).then(() => process.exit(0), e => { console.error(e); try { fs.writeFileSync('shots/fail.png', execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 5e7 })); } catch { } process.exit(1); });
+}
