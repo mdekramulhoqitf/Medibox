@@ -88,13 +88,15 @@ async function android() {
   for (let i = 0; i < 25 && !playing; i++) { await wait(1000); seen.add(await p.locator('#said').innerText()); playing = sh('dumpsys audio').split('\n').some(x => /state:started/.test(x) && /USAGE_ALARM/.test(x)); }
   snap('hear'); console.log('ok  porikkha:', [...seen]); assert.ok(playing, 'kono shobdo cholche na'); await p.evaluate(() => goBack());
 
-  // Internet bondho, voice namano nei: tobuo chup thaka jabe na
-  await wait(1000); sh(`am stopservice ${PKG}/.SpeakService || true`); sh('cmd connectivity airplane-mode enable'); await wait(3000);
-  await p.click('nav button:nth-child(5)'); await p.click('#hear'); const off = new Set();
-  for (let i = 0; i < 40 && ![...off].some(x => /অ্যালার্ম বাজছে/.test(x)); i++) { await wait(1000); off.add(await p.locator('#said').innerText()); }
-  snap('offline'); console.log('ok  internet chara:', [...off]); assert.ok([...off].some(x => /অ্যালার্ম বাজছে|এখন বলছি/.test(x)));
-  assert.ok(sh('dumpsys audio').split('\n').some(x => /state:started/.test(x) && /USAGE_ALARM/.test(x)), 'internet chara kono shobdo nei');
-  sh('cmd connectivity airplane-mode disable'); await p.evaluate(() => goBack());
+  // Internet bondho, voice namano nei, nam notun (age theke cache kora nei): tobuo chup thaka jabe na
+  const said = () => execFileSync('adb', ['logcat', '-d', '-s', 'monekoro:I'], { encoding: 'utf8' }).split('\n').filter(x => / I monekoro/.test(x)).map(x => x.slice(6, 14) + x.split('monekoro')[1]);
+  console.log('ok  internet soho:', said()); assert.ok(said().some(x => /beep true/.test(x)), 'beep nei');
+  sh(`am stopservice ${PKG}/.SpeakService || true`); sh('cmd connectivity airplane-mode enable'); await wait(3000); sh('logcat -c');
+  await p.evaluate(() => App.setName('রহিমা ' + Date.now() % 9973)); await p.click('nav button:nth-child(5)'); await p.click('#hear'); let sound = 0;
+  for (let i = 0; i < 40; i++) { await wait(500); if (sh('dumpsys audio').split('\n').some(x => /state:started/.test(x) && /USAGE_ALARM/.test(x))) sound++; }
+  snap('offline'); console.log('ok  internet chara:', await p.locator('#said').innerText(), said(), 'shobdo dekha geche', sound, 'bar');
+  assert.ok(said().some(x => /alarm|shobdo=true/.test(x)), 'internet chara chup'); assert.ok(sound > 3, 'player chole ni');
+  sh(`am stopservice ${PKG}/.SpeakService || true`); sh('cmd connectivity airplane-mode disable'); await p.evaluate(() => { App.setName('মিতা'); goBack(); });
 
   // Asol alarm: 9:30 er oshudh, app background e
   await p.evaluate(j => App.save(JSON.stringify({ id: 'z', title: 'লোসারটান', med: true, repeat: 'daily', days: [], every: 2, start: '2027-01-10', before: false, times: ['09:30'], until: '', food: 'before', photo: j, stock: 3, dose: 1 })), JPG);

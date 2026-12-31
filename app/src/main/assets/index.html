@@ -282,7 +282,7 @@ function refresh(){
   $('warn').innerHTML=bad.length?fix(bad[0]):low<0?'':`${esc(D.items[low].low)}<br><button onclick="openForm(${low},true)">কিনেছি, নতুন হিসাব লেখো</button>`;
   const c=D.card;$('sos').hidden=!c.phone;$('sos').textContent=(c.who||'জরুরি নম্বর')+' · কল করো';$('cdoc').hidden=!c.dphone;
   drawRep();drawList();
-  $('checks').innerHTML=`<label class="card set sw"><input type="checkbox" id="again" ${D.again?'checked':''} onchange="App.setAgain(this.checked);refresh()"><span><b>না খেলে আবার বলবে</b><br>টিক না দিলে ১০ মিনিট পর পর আরও ৩ বার।</span></label>`+'<div class="card set"><b>ভয়েস পরীক্ষা</b><p id="said" role="status">'+(said||'চাপ দিলে ৩ বার বলবে।')+'</p><button class="link" id="hear" onclick="hear()">এখন বলে শোনাও</button></div>'
+  $('checks').innerHTML=`<label class="card set sw"><input type="checkbox" id="again" ${D.again?'checked':''} onchange="App.setAgain(this.checked);refresh()"><span><b>না খেলে আবার বলবে</b><br>টিক না দিলে ১০ মিনিট পর পর আরও ৩ বার।</span></label>`+'<div class="card set"><b>ভয়েস পরীক্ষা</b><p id="said" role="status">'+(said||'চাপ দিলে আগে বিপ বাজবে, তারপর ৩ বার বলবে।')+'</p><button class="link" id="hear" onclick="hear()">এখন বলে শোনাও</button></div>'
     +(bad.map(w=>`<div class="card warn">${fix(w)}</div>`).join('')||`<div class="card set"><b>${D.voice===1?'সব ঠিক আছে':'বাংলা ভয়েস দেখা হচ্ছে…'}</b></div>`);
 }
 function rule(r){

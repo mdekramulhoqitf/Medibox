@@ -6,9 +6,10 @@ import android.content.pm.ServiceInfo;
 import android.media.*;
 import android.os.*;
 import android.speech.tts.*;
+import android.util.Log;
 import java.util.Locale;
 
-/** Banglay kotha bole. Bangla voice na thakle alarm er shobdo bajay. */
+/** Age beep, tarpor Banglay kotha. Voice theke shobdo na ashle alarm bajay, jeno kokhono chup na thake. */
 public final class SpeakService extends Service {
     static final String GOOGLE_TTS = "com.google.android.tts";
     private final Handler h = new Handler(Looper.getMainLooper());
@@ -17,8 +18,9 @@ public final class SpeakService extends Service {
     private TextToSpeech tts;
     private Ringtone ring;
     private String text = "";
-    private boolean ready;
-    private long began;
+    private ToneGenerator tone;
+    private boolean ready, beeped, ringing;
+    private volatile boolean heard;
     static volatile String state = ""; // Settings er voice porikkhay dekhay
 
     static boolean bangla(TextToSpeech t) {
@@ -46,6 +48,8 @@ public final class SpeakService extends Service {
 
         text = i.getStringExtra("text");
         h.removeCallbacksAndMessages(null);
+        if (tts != null) tts.stop();
+        beeped = false;
         // Phone call cholle upor diye kotha bolbe na; notification thakbe.
         if (((AudioManager) getSystemService(AUDIO_SERVICE)).getMode() != AudioManager.MODE_NORMAL) {
             state = "ফোনে এখন কল চলছে, তাই বলিনি।";
@@ -55,8 +59,9 @@ public final class SpeakService extends Service {
         state = "একটু অপেক্ষা করো…";
         h.postDelayed(this::stopSelf, 120_000);
         h.postDelayed(this::ringInstead, 12_000); // voice shuru hole batil hoy
-        if (ready) speak();
-        else if (tts == null) tts = new TextToSpeech(this, s -> h.post(() -> init(s)), GOOGLE_TTS);
+        for (int n = 0; n < 3; n++) h.postDelayed(this::beep, n * 900);
+        h.postDelayed(() -> { beeped = true; if (ready) speak(); }, 3_000);
+        if (tts == null) tts = new TextToSpeech(this, s -> h.post(() -> init(s)), GOOGLE_TTS);
         return START_NOT_STICKY;
     }
 
@@ -68,23 +73,41 @@ public final class SpeakService extends Service {
         tts.setSpeechRate(0.9f);
         tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
             @Override public void onStart(String u) {
-                began = SystemClock.elapsedRealtime();
-                h.post(() -> { state = "এখন বলছি। না শুনলে অ্যালার্ম ভলিউম বাড়াও।"; h.removeCallbacksAndMessages(null); h.postDelayed(SpeakService.this::stopSelf, 120_000);
-                    // Voice shuru hoye atke gele (jemon na namano voice, internet nei) chup thakbe na, alarm bajbe.
-                    h.postDelayed(SpeakService.this::ringInstead, 8_000 + 200L * text.length()); });
+                log("shuru " + u);
+                if (u.equals("part")) heard = false;
+                h.post(() -> {
+                    if (ringing) return;
+                    state = "এখন বলছি। না শুনলে অ্যালার্ম ভলিউম বাড়াও।";
+                    h.removeCallbacksAndMessages(null);
+                    h.postDelayed(SpeakService.this::stopSelf, 120_000);
+                    h.postDelayed(SpeakService.this::ringInstead, 8_000 + 200L * text.length()); // majhpothe atke gele
+                });
+            }
+            @Override public void onAudioAvailable(String u, byte[] audio) {
+                if (!u.equals("gap")) for (int n = 0; n < audio.length && !heard; n++) heard = audio[n] != 0;
             }
             @Override public void onDone(String u) {
-                // Puro kotha ek second er kome shesh mane asole kono shobdo hoyni.
-                if (!u.equals("gap") && SystemClock.elapsedRealtime() - began < 700) { h.post(SpeakService.this::ringInstead); return; }
-                if (u.equals("last")) h.post(() -> { state = "বলা শেষ। শুনতে না পেলে অ্যালার্ম ভলিউম বাড়াও।"; stopSelf(); });
+                log("shesh " + u + " shobdo=" + heard);
+                if (u.equals("part") && !heard) h.post(SpeakService.this::ringInstead); // voice "bolechi" bolleo asole chup chilo
+                else if (u.equals("last")) h.post(() -> { if (!ringing) { state = "বলা শেষ। শুনতে না পেলে অ্যালার্ম ভলিউম বাড়াও।"; stopSelf(); } });
             }
-            @Override public void onError(String u) { h.post(SpeakService.this::ringInstead); }
+            @Override public void onError(String u) { log("error " + u); h.post(SpeakService.this::ringInstead); }
         });
-        h.postDelayed(this::speak, 1500); // notification er shobdo ta age shesh hok
+        if (beeped) speak();
+    }
+
+    private static void log(String s) { Log.i("monekoro", s); }
+
+    /** Kono file ba voice lage na, tai shob phone e baje. */
+    private void beep() {
+        try {
+            if (tone == null) tone = new ToneGenerator(AudioManager.STREAM_ALARM, ToneGenerator.MAX_VOLUME);
+            log("beep " + tone.startTone(ToneGenerator.TONE_PROP_BEEP2, 500));
+        } catch (RuntimeException e) { Log.e("monekoro", "beep holo na", e); }
     }
 
     private void speak() {
-        if (tts == null) return;
+        if (tts == null || ringing) return;
         tts.stop();
         for (int n = 1; n <= 3; n++) {
             tts.speak(text, TextToSpeech.QUEUE_ADD, null, n == 3 ? "last" : "part");
@@ -93,7 +116,9 @@ public final class SpeakService extends Service {
     }
 
     private void ringInstead() {
-        if (ring != null) return;
+        if (ringing) return;
+        ringing = true;
+        log("alarm");
         h.removeCallbacksAndMessages(null);
         if (tts != null) tts.stop();
         state = "বাংলা ভয়েস কাজ করছে না, তাই অ্যালার্ম বাজছে।";
@@ -101,8 +126,8 @@ public final class SpeakService extends Service {
             android.net.Uri u = RingtoneManager.getActualDefaultRingtoneUri(this, type);
             if (u != null && ring == null) ring = RingtoneManager.getRingtone(this, u);
         }
-        if (ring == null) state = "ফোনে কোনো অ্যালার্মের সুর ঠিক করা নেই।";
-        if (ring != null) { ring.setAudioAttributes(alarm); ring.play(); }
+        if (ring != null) { ring.setAudioAttributes(alarm); if (Build.VERSION.SDK_INT >= 28) ring.setLooping(true); ring.play(); }
+        for (int n = 1; n < 25; n++) h.postDelayed(() -> { if (ring == null || !ring.isPlaying()) beep(); }, n * 1_000L); // sur na bajle beep
         h.postDelayed(this::stopSelf, 25_000);
     }
 
@@ -110,6 +135,7 @@ public final class SpeakService extends Service {
         h.removeCallbacksAndMessages(null);
         if (tts != null) { tts.stop(); tts.shutdown(); tts = null; }
         if (ring != null) ring.stop();
+        if (tone != null) tone.release();
         super.onDestroy();
     }
 }
