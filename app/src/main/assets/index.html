@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>মনে করো</title>
+<style>
+:root{--dark:#2F3A34;--lime:#84CC16;--limed:#5C930C;--link:#47730D;--bg:#EEF1EE;--ink:#26302B;--mut:#5B6760;--edge:#D3DAD5;--vio:#8B5CF6;--bad:#BE1F3F;
+--up:inset 0 2px 1px #fff,0 5px 0 var(--edge),0 14px 22px #2f3a341f}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Nunito,sans-serif;padding-bottom:140px;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--vio);outline-offset:3px}
+svg{display:block;flex:none}
+.line{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.i{width:24px;height:24px}
+/* 3D: protita jinish er niche ekta mota kinara; chap dile neme jay */
+.card,.big,.pick button,.chips button{transition:transform .09s,box-shadow .09s}
+.card{background:linear-gradient(#fff,#F8FAF8);border-radius:26px;box-shadow:var(--up)}
+button.card:active,.pick button:active,.chips button:active{transform:translateY(4px);box-shadow:inset 0 2px 1px #fff,0 1px 0 var(--edge),0 4px 8px #2f3a341f}
+.big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:64px;border-radius:24px;background:linear-gradient(#A3E635,var(--lime) 60%);color:var(--ink);font-weight:700;font-size:21px;box-shadow:inset 0 2px 1px #ffffffa0,0 6px 0 var(--limed),0 16px 22px #0003}
+.big:active{transform:translateY(5px);box-shadow:inset 0 2px 1px #ffffffa0,0 1px 0 var(--limed),0 4px 8px #0003}
+.head{background:linear-gradient(#46554C,var(--dark));color:#fff;padding:18px 20px 26px;border-radius:0 0 36px 36px;box-shadow:inset 0 -2px 1px #ffffff1f,0 6px 0 #1D2520,0 18px 26px #2f3a3433}
+.bar{display:flex;align-items:center;gap:14px}
+.bar h1{flex:1;min-width:0;margin:0;font-size:24px;line-height:1.35;overflow-wrap:anywhere}
+.sq{flex:none;width:50px;height:50px;border-radius:18px;background:linear-gradient(#5E6F65,#46554C);box-shadow:inset 0 1.5px 1px #ffffff59,0 4px 0 #1D2520;display:grid;place-items:center}
+.sq:active{transform:translateY(3px);box-shadow:0 1px 0 #1D2520}
+.hero{text-align:center;padding-top:6px}
+img{object-fit:cover;flex:none}
+.hero>img{width:140px;height:140px;border-radius:36px;margin:6px auto 12px;display:block;box-shadow:0 0 0 4px #ffffff40,0 12px 20px #0005}
+.hero>svg{width:150px;height:150px;margin:0 auto}
+.hero p{margin:0;color:#D3DCD6}
+.hero h2{margin:2px 0 4px;font-size:28px;line-height:1.35;overflow-wrap:anywhere}
+.hero .big{margin-top:18px}
+main{padding:0 16px}
+main>h2{font-size:20px;margin:30px 4px 14px}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 16px 12px 10px;margin-bottom:17px;min-height:84px}
+.row>svg:first-child{width:58px;height:58px}
+.row>img{width:58px;height:58px;border-radius:18px}
+.row .t{flex:1;min-width:0;overflow-wrap:anywhere}
+.row b{display:block;font-size:20px;line-height:1.4}
+.row small{color:var(--mut);font-size:16px;display:block}
+.row .go{color:var(--mut)}
+.check{flex:none;width:40px;height:40px;border-radius:14px;background:#E3E8E4;box-shadow:inset 0 3px 5px #2f3a3440;display:grid;place-items:center;color:transparent}
+.done .check{background:linear-gradient(#A3E635,var(--lime));box-shadow:inset 0 2px 1px #ffffffa0,0 3px 0 var(--limed);color:var(--ink)}
+.done b{color:var(--mut)}
+.empty{padding:22px;text-align:center;color:var(--mut)}
+.empty svg{width:130px;height:130px;margin:0 auto 6px}
+.warn{padding:16px 18px;margin-top:28px;border-left:8px solid #F43F5E}
+.warn button,.link{color:var(--link);font-weight:700;min-height:48px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:flex-end;background:#fff;border-radius:30px 30px 0 0;padding:8px 4px 12px;box-shadow:inset 0 2px 1px #fff,0 -8px 24px #2f3a3426}
+nav button{flex:1;min-width:0;min-height:60px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:14px;white-space:nowrap;font-weight:700;color:var(--mut)}
+nav [aria-pressed=true]{color:var(--link)}
+nav .add{color:var(--ink)}
+.add span{width:66px;height:66px;margin-top:-38px;border-radius:24px;background:linear-gradient(#A3E635,var(--lime) 60%);box-shadow:inset 0 2px 1px #ffffffa0,0 6px 0 var(--limed),0 14px 18px #0003;display:grid;place-items:center;margin-bottom:6px}
+.add:active span{transform:translateY(5px);box-shadow:0 1px 0 var(--limed)}
+.add .i{width:32px;height:32px}
+.sheet{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:2}
+.body{padding:6px 16px 44px}
+label,.lab{display:block;font-weight:700;margin:26px 4px 10px}
+input[type=text],input[type=date],input[type=time],input[type=number]{width:100%;min-height:62px;border:0;border-radius:22px;background:#fff;box-shadow:inset 0 3px 6px #2f3a3433,0 1px 0 #fff;padding:0 18px;font-size:20px}
+.pick{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px}
+.pick button{min-width:0;padding:10px 4px 12px;border-radius:24px;background:linear-gradient(#fff,#F8FAF8);box-shadow:var(--up);font-weight:700}
+.pick svg{width:62px;height:62px;margin:0 auto}
+.pick small{display:block;font-weight:400;color:var(--mut);font-size:16px}
+.pick [aria-pressed=true],.chips [aria-pressed=true]{background:linear-gradient(#C5F277,#A3E635);box-shadow:inset 0 2px 1px #ffffffa0,0 5px 0 var(--limed),0 12px 18px #2f3a3426}
+.pick [aria-pressed=true] small{color:var(--ink)}
+#extra{margin-top:18px}
+.tm{display:flex;gap:10px;margin-bottom:10px}
+.tm button{flex:none;min-width:76px;color:var(--bad);font-weight:700}
+summary{display:flex;align-items:center;min-height:62px;padding:0 18px;margin-top:14px;font-weight:700;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary span{flex:1}
+summary em{font-style:normal;color:var(--link)}
+.chips{display:flex;flex-wrap:wrap;gap:13px 9px;margin-top:20px}
+.chips button{min-height:50px;padding:0 17px;border-radius:18px;background:#fff;box-shadow:var(--up)}
+.sw{display:flex;align-items:center;gap:12px;font-weight:400}
+.sw input{width:28px;height:28px;accent-color:var(--lime);flex:none}
+.err{color:var(--bad);font-weight:700;margin:18px 4px}
+.del{display:block;width:100%;min-height:52px;margin-top:20px;color:var(--bad);font-weight:700}
+.set{padding:16px 18px;margin-top:22px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px;margin-top:28px}
+.grid button{padding:14px 8px 16px;font-weight:700;font-size:18px;line-height:1.3;text-align:center}
+.grid svg{width:84px;height:84px;margin:0 auto 4px}
+.red{background:linear-gradient(#E8395B,#C81E45);color:#fff;box-shadow:inset 0 2px 1px #ffffff70,0 6px 0 #86122D,0 16px 22px #0003;margin-top:26px}
+.red:active{box-shadow:inset 0 2px 1px #ffffff70,0 1px 0 #86122D}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two label{margin-top:18px}
+.mic{display:flex;gap:10px}
+.mic input{min-width:0;flex:1}
+.mic button{flex:none;width:62px;height:62px;border-radius:22px;display:grid;place-items:center;background:linear-gradient(#A78BFA,#7443E8);color:#fff;box-shadow:inset 0 2px 1px #ffffff80,0 5px 0 #4C27A8}
+.mic button:active{transform:translateY(4px);box-shadow:0 1px 0 #4C27A8}
+.pic{display:flex;align-items:center;gap:14px;margin-top:20px}
+.pic img{width:84px;height:84px;border-radius:24px;box-shadow:var(--up)}
+.pic svg{width:84px;height:84px}
+.pct{text-align:center;padding:20px;margin-top:26px}
+.pct b{display:block;font-size:52px;line-height:1.2;color:var(--link)}
+.bars{display:flex;gap:8px;padding:18px 12px;margin-top:22px;text-align:center;font-size:14px}
+.bars div{flex:1;min-width:0}
+.bars i{display:flex;align-items:flex-end;height:110px;border-radius:12px;margin:6px auto;max-width:34px;background:#E3E8E4;box-shadow:inset 0 3px 5px #2f3a3433;overflow:hidden}
+.bars i u{display:block;width:100%;border-radius:12px;background:linear-gradient(90deg,#6FAE10,#A3E635 35%,#6FAE10)}
+.li{display:flex;align-items:center;gap:12px;padding:12px 18px;margin-bottom:15px}
+.li .t{flex:1;min-width:0;overflow-wrap:anywhere}
+.li small{display:block;color:var(--mut);font-size:15px}
+.li button{color:var(--bad);font-weight:700;min-width:52px;min-height:48px}
+.body>h2{font-size:20px;margin:32px 4px 14px}
+.set p{margin:2px 0 0;color:var(--mut)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gl"><stop offset="0" stop-color="#4F8209"/><stop offset=".3" stop-color="#A3E635"/><stop offset=".6" stop-color="#84CC16"/><stop offset="1" stop-color="#3F6A06"/></linearGradient>
+    <linearGradient id="gw"><stop offset="0" stop-color="#B9C2BC"/><stop offset=".3" stop-color="#fff"/><stop offset=".6" stop-color="#EEF1EF"/><stop offset="1" stop-color="#98A49C"/></linearGradient>
+    <linearGradient id="gv" x2="0" y2="1"><stop offset="0" stop-color="#B79CFF"/><stop offset="1" stop-color="#6D3FE0"/></linearGradient>
+    <linearGradient id="gp" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#DAD5EC"/></linearGradient>
+    <radialGradient id="gs" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFF3B0"/><stop offset=".45" stop-color="#FFC93C"/><stop offset="1" stop-color="#E88A00"/></radialGradient>
+    <radialGradient id="gm" cx=".3" cy=".3" r=".9"><stop offset="0" stop-color="#E9E2FF"/><stop offset=".5" stop-color="#A78BFA"/><stop offset="1" stop-color="#5B32C4"/></radialGradient>
+    <linearGradient id="gr" x2="0" y2="1"><stop offset="0" stop-color="#FF7C93"/><stop offset="1" stop-color="#CF1F48"/></linearGradient>
+    <linearGradient id="gc" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#C3CDD6"/></linearGradient>
+    <radialGradient id="sh"><stop offset="0" stop-color="#000" stop-opacity=".38"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  </defs>
+  <symbol id="d-med" viewBox="0 0 100 100"><ellipse cx="54" cy="87" rx="36" ry="9" fill="url(#sh)"/><g transform="rotate(38 50 48)"><path d="M32 49V26a18 18 0 0 1 36 0v23z" fill="url(#gl)"/><path d="M32 47v23a18 18 0 0 0 36 0V47z" fill="url(#gw)"/><path d="M32 46h36v3H32z" fill="#2F4F05" opacity=".35"/><path d="M39 40V27q0-7 5-9" fill="none" stroke="#fff" stroke-width="4.500" stroke-linecap="round" opacity=".85"/></g></symbol>
+  <symbol id="d-work" viewBox="0 0 100 100"><ellipse cx="52" cy="89" rx="38" ry="8" fill="url(#sh)"/><rect x="17" y="24" width="68" height="62" rx="14" fill="#4C27A8"/><rect x="15" y="19" width="68" height="62" rx="14" fill="url(#gp)"/><path d="M15 41v-8a14 14 0 0 1 14-14h40a14 14 0 0 1 14 14v8z" fill="url(#gv)"/><path d="M32 12v14M66 12v14" stroke="#2F3A34" stroke-width="7" stroke-linecap="round"/><path d="M35 60l10 10 19-20" fill="none" stroke="#7A4BEA" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="d-ok" viewBox="0 0 100 100"><ellipse cx="51" cy="91" rx="34" ry="7" fill="url(#sh)"/><circle cx="50" cy="53" r="36" fill="#4A780A"/><circle cx="50" cy="47" r="36" fill="url(#gl)"/><path d="M34 48l12 12 22-24" fill="none" stroke="#3F6A06" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 3)"/><path d="M34 48l12 12 22-24" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="d-am" viewBox="0 0 100 100"><ellipse cx="50" cy="88" rx="32" ry="7" fill="url(#sh)"/><circle cx="42" cy="42" r="25" fill="url(#gs)"/><path d="M34 80a15 15 0 0 1 1-30 20 20 0 0 1 37 5 13 13 0 0 1 2 25z" fill="url(#gc)"/></symbol>
+  <symbol id="d-noon" viewBox="0 0 100 100"><ellipse cx="50" cy="90" rx="30" ry="6" fill="url(#sh)"/><path d="M50 8v12M50 74v10M12 47h11M77 47h11M23 20l8 8M69 66l8 8M77 20l-8 8M31 66l-8 8" stroke="#F5A300" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="47" r="23" fill="url(#gs)"/></symbol>
+  <symbol id="d-pm" viewBox="0 0 100 100"><ellipse cx="50" cy="90" rx="30" ry="6" fill="url(#sh)"/><path d="M58 12a36 36 0 1 0 28 50A31 31 0 0 1 58 12z" fill="url(#gm)"/><circle cx="74" cy="28" r="5" fill="url(#gs)"/></symbol>
+  <symbol id="d-rep" viewBox="0 0 100 100"><ellipse cx="50" cy="90" rx="38" ry="7" fill="url(#sh)"/><rect x="14" y="52" width="20" height="36" rx="8" fill="url(#gw)"/><rect x="40" y="32" width="20" height="56" rx="8" fill="url(#gv)"/><rect x="66" y="12" width="20" height="76" rx="8" fill="url(#gl)"/></symbol>
+  <symbol id="d-vit" viewBox="0 0 100 100"><ellipse cx="50" cy="91" rx="30" ry="6" fill="url(#sh)"/><path d="M50 88C20 66 10 50 12 35a20 20 0 0 1 38-7 20 20 0 0 1 38 7c2 15-8 31-38 53z" fill="#97163A"/><path d="M50 82C20 61 10 46 12 31a20 20 0 0 1 38-7 20 20 0 0 1 38 7c2 15-8 30-38 51z" fill="url(#gr)"/><path d="M14 48h20l7-15 12 28 8-13h25" fill="none" stroke="#fff" stroke-width="5.500" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="d-card" viewBox="0 0 100 100"><ellipse cx="50" cy="89" rx="38" ry="7" fill="url(#sh)"/><path d="M36 28v-6a8 8 0 0 1 8-8h12a8 8 0 0 1 8 8v6" fill="none" stroke="#2F3A34" stroke-width="7"/><rect x="10" y="31" width="80" height="56" rx="14" fill="#98A49C"/><rect x="10" y="26" width="80" height="56" rx="14" fill="url(#gc)"/><circle cx="50" cy="54" r="20" fill="url(#gr)"/><path d="M46 42h8v8h8v8h-8v8h-8v-8h-8v-8h8z" fill="#fff"/></symbol>
+  <symbol id="d-send" viewBox="0 0 100 100"><ellipse cx="50" cy="90" rx="32" ry="6" fill="url(#sh)"/><path d="M90 12L8 44l26 12z" fill="url(#gp)"/><path d="M90 12L34 56l4 26 14-17z" fill="#6D3FE0"/><path d="M90 12L44 60l28 18z" fill="url(#gv)"/></symbol>
+  <symbol id="d-sugar" viewBox="0 0 100 100"><ellipse cx="50" cy="91" rx="28" ry="6" fill="url(#sh)"/><path d="M50 8c18 24 28 36 28 52a28 28 0 0 1-56 0C22 44 32 32 50 8z" fill="url(#gr)"/><path d="M34 58q0-9 7-18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".85"/></symbol>
+  <symbol id="d-weight" viewBox="0 0 100 100"><ellipse cx="50" cy="90" rx="36" ry="6" fill="url(#sh)"/><rect x="14" y="18" width="72" height="70" rx="18" fill="#4C27A8"/><rect x="14" y="13" width="72" height="70" rx="18" fill="url(#gv)"/><path d="M30 42a22 22 0 0 1 40 0l-8 6H38z" fill="#fff"/><path d="M50 46l6-13" stroke="#BE1F3F" stroke-width="4" stroke-linecap="round"/></symbol>
+  <symbol id="d-cam" viewBox="0 0 100 100"><ellipse cx="50" cy="88" rx="38" ry="7" fill="url(#sh)"/><path d="M34 24l5-9h22l5 9z" fill="#2F3A34"/><rect x="10" y="27" width="80" height="57" rx="15" fill="#98A49C"/><rect x="10" y="22" width="80" height="57" rx="15" fill="url(#gc)"/><circle cx="50" cy="51" r="21" fill="#2F3A34"/><circle cx="50" cy="51" r="14" fill="url(#gm)"/><circle cx="77" cy="34" r="4" fill="#84CC16"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="8.500" y="2" width="7" height="12" rx="3.500" fill="currentColor"/><path class="line" d="M5 11.500a7 7 0 0 0 14 0M12 18.500V22"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21C5 16 2 12.500 2 8.500A5.500 5.500 0 0 1 12 5.300 5.500 5.500 0 0 1 22 8.500c0 4-3 7.500-10 12.500z"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><g class="line"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.500"/><circle cx="9" cy="17" r="2.500"/></g></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path class="line" d="M14.500 5l-7 7 7 7"/></symbol>
+  <symbol id="i-go" viewBox="0 0 24 24"><path class="line" d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path class="line" d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path class="line" style="stroke-width:3.500" d="M5 12.500l4.500 4.500L19 7.500"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path fill="currentColor" d="M10.700 3.500a2 2 0 0 1 2.600 0l7 6a2 2 0 0 1 .7 1.500v8a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 .7-1.500z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path class="line" d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+</svg>
+
+<header class="head">
+  <div class="bar"><h1 id="hi"></h1></div>
+  <div class="hero" id="hero"></div>
+</header>
+<main>
+  <div class="card warn" id="warn" hidden></div>
+  <h2 id="lt">আজকের তালিকা</h2>
+  <div id="today"></div>
+  <div id="all" style="margin-top:28px"></div>
+  <div id="health">
+    <button class="big red" id="sos" onclick="App.dial(D.card.phone)"></button>
+    <div class="grid">
+      <button class="card" onclick="open_('rep')"><svg><use href="#d-rep"/></svg>রিপোর্ট</button>
+      <button class="card" onclick="openVit()"><svg><use href="#d-vit"/></svg>প্রেসার ও সুগার</button>
+      <button class="card" onclick="openCard()"><svg><use href="#d-card"/></svg>জরুরি কার্ড</button>
+      <button class="card" onclick="App.share(report())"><svg><use href="#d-send"/></svg>ডাক্তারকে পাঠাও</button>
+    </div>
+  </div>
+</main>
+<nav>
+  <button id="tabT" onclick="show('today')"><svg class="i"><use href="#i-home"/></svg>আজ</button>
+  <button id="tabA" onclick="show('all')"><svg class="i"><use href="#i-list"/></svg>সব</button>
+  <button class="add" onclick="openForm()"><span><svg class="i"><use href="#i-plus"/></svg></span>যোগ করো</button>
+  <button id="tabH" onclick="show('health')"><svg class="i"><use href="#i-heart"/></svg>স্বাস্থ্য</button>
+  <button onclick="openSet()"><svg class="i"><use href="#i-set"/></svg>সেটিংস</button>
+</nav>
+
+<section class="sheet" id="form" hidden>
+  <div class="head"><div class="bar"><button class="sq" aria-label="ফিরে যাও" onclick="goBack()"><svg class="i"><use href="#i-back"/></svg></button><h1 id="ftitle"></h1></div></div>
+  <div class="body">
+  <div class="pick" id="kind" role="group" aria-label="কী মনে করাতে হবে?" style="margin-top:26px"></div>
+  <label for="title" id="tl"></label><div class="mic"><input type="text" id="title" maxlength="80" autocomplete="off"><button aria-label="মুখে বলে লেখো" onclick="App.voice()"><svg class="i"><use href="#i-mic"/></svg></button></div>
+  <div class="lab">কখন?</div>
+  <div class="pick" id="slots"></div>
+  <div id="extra"></div><button class="link" onclick="addTime()">+ অন্য সময়</button>
+  <details id="more">
+    <summary class="card"><span id="rl"></span><em>বদলাও</em></summary>
+    <div class="chips" id="repeat"></div>
+    <div id="days"><div class="lab">কোন দিন?</div><div class="chips" id="dayc"></div></div>
+    <div id="ev"><label for="every">কয় দিন পর পর?</label><input type="number" id="every" min="2" max="365" inputmode="numeric"></div>
+    <div id="st"><label for="start" id="sl"></label><input type="date" id="start"></div>
+    <div id="un"><div class="lab">কত দিন চলবে?</div><div class="chips" id="course"></div><div id="ud"><label for="until">শেষ দিন</label><input type="date" id="until"></div></div>
+    <label class="sw" id="bw"><input type="checkbox" id="before"><span>১ দিন আগেও একই সময়ে জানাবে</span></label>
+  </details>
+  <details id="info">
+    <summary class="card"><span>ছবি, কয়টা আছে, আগে না পরে</span><em>যোগ করো</em></summary>
+    <div class="pic" id="pic"></div>
+    <div class="lab">কখন খেতে হয়?</div><div class="chips" id="food"></div>
+    <div class="two"><div><label for="stock">এখন কয়টা আছে?</label><input type="number" id="stock" min="0" max="9999" step="0.5" inputmode="decimal"></div>
+    <div><label for="dose">প্রতিবার কয়টা?</label><input type="number" id="dose" min="0.5" max="20" step="0.5" inputmode="decimal"></div></div>
+  </details>
+  <p class="err" id="err" role="alert"></p>
+  <button class="big" id="save" onclick="save()">সেভ করো</button>
+  <button class="del" id="del" onclick="del()"></button>
+  </div>
+</section>
+
+<section class="sheet" id="set" hidden>
+  <div class="head"><div class="bar"><button class="sq" aria-label="ফিরে যাও" onclick="goBack()"><svg class="i"><use href="#i-back"/></svg></button><h1>সেটিংস</h1></div></div>
+  <div class="body">
+  <label for="name">কী নামে ডাকবে?</label><input type="text" id="name" maxlength="30" oninput="App.setName(this.value)">
+  <div id="checks"></div>
+  </div>
+</section>
+
+<section class="sheet" id="rep" hidden>
+  <div class="head"><div class="bar"><button class="sq" aria-label="ফিরে যাও" onclick="goBack()"><svg class="i"><use href="#i-back"/></svg></button><h1>রিপোর্ট</h1></div></div>
+  <div class="body">
+  <div id="report"></div>
+  </div>
+</section>
+
+<section class="sheet" id="vit" hidden>
+  <div class="head"><div class="bar"><button class="sq" aria-label="ফিরে যাও" onclick="goBack()"><svg class="i"><use href="#i-back"/></svg></button><h1>প্রেসার ও সুগার</h1></div></div>
+  <div class="body">
+  <div class="pick" id="vkind" style="margin-top:26px"></div>
+  <div id="vin"></div>
+  <p class="err" id="verr" role="alert"></p>
+  <button class="big" id="vsave" onclick="saveVit()">লিখে রাখো</button>
+  <h2 id="vh">আগের হিসাব</h2><div id="vlist"></div>
+  </div>
+</section>
+
+<section class="sheet" id="card" hidden>
+  <div class="head"><div class="bar"><button class="sq" aria-label="ফিরে যাও" onclick="goBack()"><svg class="i"><use href="#i-back"/></svg></button><h1>জরুরি কার্ড</h1></div></div>
+  <div class="body">
+  <button class="big red" onclick="App.dial('999')">৯৯৯ নম্বরে কল</button>
+  <div class="lab">রক্তের গ্রুপ</div><div class="chips" id="blood"></div>
+  <label for="c_ill">কী কী রোগ আছে?</label><input type="text" id="c_ill" maxlength="200" autocomplete="off" oninput="saveCard()">
+  <label for="c_alg">কোন ওষুধে অ্যালার্জি?</label><input type="text" id="c_alg" maxlength="200" autocomplete="off" oninput="saveCard()">
+  <label for="c_who">জরুরি সময়ে কাকে ডাকবে?</label><input type="text" id="c_who" maxlength="40" autocomplete="off" oninput="saveCard()">
+  <label for="c_phone">তার ফোন নম্বর</label><input type="text" id="c_phone" maxlength="20" inputmode="tel" autocomplete="off" oninput="saveCard()">
+  <label for="c_doc">ডাক্তারের নাম</label><input type="text" id="c_doc" maxlength="60" autocomplete="off" oninput="saveCard()">
+  <label for="c_dphone">ডাক্তারের ফোন নম্বর</label><input type="text" id="c_dphone" maxlength="20" inputmode="tel" autocomplete="off" oninput="saveCard()">
+  <button class="big" id="cdoc" style="margin-top:26px" onclick="App.dial(D.card.dphone)">ডাক্তারকে কল</button>
+  </div>
+</section>
+
+<script>
+const $=i=>document.getElementById(i), DAYS=[[6,'শনি'],[7,'রবি'],[1,'সোম'],[2,'মঙ্গল'],[3,'বুধ'],[4,'বৃহঃ'],[5,'শুক্র']];
+const REP=[['daily','প্রতিদিন'],['weekly','সপ্তাহে'],['every','কয়েক দিন পর পর'],['once','একবার']];
+const SLOTS=[['08:00','am','সকাল','৮টা'],['14:00','noon','দুপুর','২টা'],['20:00','pm','রাত','৮টা']], isSlot=t=>SLOTS.some(s=>s[0]===t);
+const bn=s=>String(s).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const part=h=>h<4?'রাত':h<6?'ভোর':h<12?'সকাল':h<15?'দুপুর':h<18?'বিকেল':h<20?'সন্ধ্যা':'রাত';
+const hm=t=>{const[h,m]=t.split(':');return part(+h)+' '+bn((h%12||12)+':'+m)};
+const day=s=>new Date(s).toLocaleDateString('bn-BD',{weekday:'long',day:'numeric',month:'long'});
+const ico=(n,c='')=>`<svg class="${c}" aria-hidden="true"><use href="#${n}"/></svg>`, art=e=>e.photo?`<img src="${esc(e.photo)}" alt="">`:ico(e.med?'d-med':'d-work');
+const FOOD=[['','যেকোনো সময়'],['before','খাওয়ার আগে'],['after','খাওয়ার পর']], food=r=>r.food?' · '+FOOD.find(x=>x[0]===r.food)[1]:'';
+const item=e=>D.items.find(r=>r.id===e.key.split('|')[0]);
+const plus=(d,n)=>{const[y,m,x]=d.split('-');return iso(new Date(y,m-1,+x+n))};
+let D,cur,sure,tab='today';
+
+function refresh(){
+  D=JSON.parse(App.load());
+  D.today.sort((a,b)=>a.time<b.time?-1:1);
+  const home=tab==='today',n=new Date(),now=pad(n.getHours())+':'+pad(n.getMinutes());
+  $('hi').textContent=home?(D.name?D.name+', কেমন আছ?':'কেমন আছ?'):tab==='all'?'সব রিমাইন্ডার':'স্বাস্থ্য';
+  $('tabT').setAttribute('aria-pressed',home);$('tabA').setAttribute('aria-pressed',tab==='all');$('tabH').setAttribute('aria-pressed',tab==='health');
+  $('today').hidden=$('hero').hidden=!home;$('all').hidden=tab!=='all';$('health').hidden=tab!=='health';$('lt').hidden=!home||!D.today.length;
+  // Somoy howar age boro botam dekhay na: bhule chap porle oi oshudher alarm r bajbe na.
+  const i=D.today.findIndex(e=>!e.done),e=D.today[i];
+  $('hero').innerHTML=!e?(D.today.length?ico('d-ok')+'<h2>আজকের সব শেষ!</h2>':ico('d-med')+`<h2>আজ আর কিছু নেই</h2>${D.items.length?'':'<p>নিচে + চাপ দিয়ে প্রথম ওষুধটা লিখে রাখো।</p>'}`)
+    :art(item(e))+`<p>${e.time>now?'এরপর · ':''}${hm(e.time)}${food(item(e))}</p><h2>${esc(e.title)}</h2>`+(e.time>now?'<p>সময় হলে আমি বলে দেব।</p>':`<button class="big" onclick="tick(${i})">${ico('i-check','i')}${e.med?'খেয়েছি':'করেছি'}</button>`);
+  $('today').innerHTML=D.today.map((e,i)=>`<button class="card row ${e.done?'done':''}" aria-pressed="${e.done}" onclick="tick(${i})">${art(item(e))}<span class="t"><b>${esc(e.title)}</b><small>${hm(e.time)}${food(item(e))}</small></span><span class="check">${ico('i-check','i')}</span></button>`).join('');
+  $('all').innerHTML=D.items.map((r,i)=>`<button class="card row" onclick="openForm(${i})">${art(r)}<span class="t"><b>${esc(r.title)}</b><small>${r.next?rule(r):'শেষ হয়ে গেছে'}</small>${r.stock>=0?`<small>আছে ${bn(r.stock)}টা</small>`:''}</span>${ico('i-go','i go')}</button>`).join('')
+    ||`<div class="card empty">${ico('d-med')}এখনো কিছু যোগ করা হয়নি।</div>`;
+  const bad=[!D.notif&&['নোটিফিকেশন বন্ধ আছে, তাই রিমাইন্ডার দেখা যাবে না।','notif','চালু করো'],D.voice===0&&['ফোনে বাংলা ভয়েস নেই। এখন কথার বদলে অ্যালার্ম বাজবে।','voice','বাংলা ভয়েস নামাও'],!D.battery&&['ফোন যেন অ্যাপটাকে বন্ধ করে না দেয়, সেই অনুমতি দাও।','battery','অনুমতি দাও']].filter(Boolean);
+  const fix=w=>`${w[0]}<br><button onclick="App.open('${w[1]}')">${w[2]}</button>`;
+  const low=D.items.findIndex(r=>r.low);
+  $('warn').hidden=!home||!bad.length&&low<0;
+  $('warn').innerHTML=bad.length?fix(bad[0]):low<0?'':`${esc(D.items[low].low)}<br><button onclick="openForm(${low},true)">কিনেছি, নতুন হিসাব লেখো</button>`;
+  const c=D.card;$('sos').hidden=!c.phone;$('sos').textContent=(c.who||'জরুরি নম্বর')+' · কল করো';$('cdoc').hidden=!c.dphone;
+  drawRep();drawList();
+  $('checks').innerHTML=`<label class="card set sw"><input type="checkbox" id="again" ${D.again?'checked':''} onchange="App.setAgain(this.checked);refresh()"><span><b>না খেলে আবার বলবে</b><br>টিক না দিলে ১০ মিনিট পর পর আরও ৩ বার।</span></label>`+'<div class="card set"><b>ভয়েস পরীক্ষা</b><p>শব্দ কম হলে ফোনের অ্যালার্ম ভলিউম বাড়াও।</p><button class="link" onclick="App.test()">এখন বলে শোনাও</button></div>'
+    +(bad.map(w=>`<div class="card warn">${fix(w)}</div>`).join('')||`<div class="card set"><b>${D.voice===1?'সব ঠিক আছে':'বাংলা ভয়েস দেখা হচ্ছে…'}</b></div>`);
+}
+function rule(r){
+  const t=r.times.map(hm).join(', ');
+  const d=r.repeat==='daily'?'প্রতিদিন':r.repeat==='weekly'?'প্রতি '+DAYS.filter(x=>r.days.includes(x[0])).map(x=>x[1]).join(', '):r.repeat==='every'?bn(r.every)+' দিন পর পর':day(r.start+'T00:00');
+  return d+': '+t+(r.until?' (শেষ '+new Date(r.until+'T00:00').toLocaleDateString('bn-BD',{day:'numeric',month:'long'})+')':'');
+}
+function show(t){tab=t;refresh();scrollTo(0,0)}
+function tick(i){const e=D.today[i];App.done(e.key,!e.done);refresh()}
+
+function chips(id,list,on,fn){$(id).innerHTML='';for(const[v,l]of list){const b=document.createElement('button');b.innerHTML=l;b.setAttribute('aria-pressed',on(v));b.onclick=()=>{keep();fn(v);draw()};$(id).append(b)}}
+function keep(){cur.title=$('title').value;cur.every=+$('every').value;cur.start=$('start').value;cur.before=$('before').checked;cur.until=$('until').value;cur.stock=$('stock').value===''?-1:+$('stock').value;cur.dose=+$('dose').value;cur.times=[...new Set([...cur.times.filter(isSlot),...[...$('extra').querySelectorAll('input')].map(i=>i.value)])]}
+function draw(){
+  const c=cur,flip=(a,v)=>a.includes(v)?a.filter(x=>x!==v):[...a,v];
+  chips('kind',[[true,ico('d-med')+'ওষুধ'],[false,ico('d-work')+'অন্য কাজ']],v=>v===c.med,v=>{c.med=v;if(c.isNew){c.before=!v;c.repeat=v?'daily':'once';$('more').open=!v}});
+  chips('slots',SLOTS.map(([t,i,p,h])=>[t,ico('d-'+i)+p+`<small>${h}</small>`]),v=>c.times.includes(v),v=>c.times=flip(c.times,v));
+  chips('repeat',REP,v=>v===c.repeat,v=>c.repeat=v);
+  chips('dayc',DAYS,v=>c.days.includes(v),v=>c.days=flip(c.days,v));
+  $('rl').textContent=REP.find(x=>x[0]===c.repeat)[1];
+  $('tl').textContent=c.med?'ওষুধের নাম':'কী কাজ?';
+  $('title').placeholder=c.med?'যেমন: নাপা, ১টা':'যেমন: BRTA অফিসে যাওয়া';
+  $('title').value=c.title;$('every').value=c.every;$('start').value=c.start;$('before').checked=c.before;
+  $('days').hidden=c.repeat!=='weekly';$('ev').hidden=c.repeat!=='every';
+  $('st').hidden=c.repeat==='daily'||c.repeat==='weekly';$('sl').textContent=c.repeat==='once'?'কোন তারিখে?':'প্রথম কোন তারিখে?';
+  $('bw').hidden=c.repeat==='daily';$('un').hidden=c.repeat==='once';
+  const from=[c.start,iso(new Date())].sort()[1];
+  chips('course',[['','সব সময়'],[plus(from,4),'৫ দিন'],[plus(from,6),'৭ দিন'],[plus(from,13),'১৪ দিন'],[plus(from,29),'৩০ দিন']],v=>v===c.until,v=>c.until=v);
+  $('until').value=c.until;$('ud').hidden=!c.until;
+  $('info').hidden=!c.med;chips('food',FOOD,v=>v===c.food,v=>c.food=v);
+  $('stock').value=c.stock<0?'':c.stock;$('dose').value=c.dose;
+  $('pic').innerHTML=(c.photo?art(c):ico('d-cam'))+`<button class="link" onclick="App.photo()">${c.photo?'আবার ছবি তোলো':'ওষুধের ছবি তোলো'}</button>`+(c.photo?'<button class="link" style="color:var(--bad)" onclick="gotPhoto(\'\')">বাদ দাও</button>':'');
+  $('extra').innerHTML=c.times.filter(t=>!isSlot(t)).map((t,i)=>`<div class="tm"><input type="time" aria-label="অন্য সময় ${bn(i+1)}" value="${t}"><button onclick="rmTime(this)">বাদ দাও</button></div>`).join('');
+}
+function addTime(){keep();if(!cur.times.includes(''))cur.times.push('');draw()}
+function rmTime(b){b.parentNode.remove();keep();draw()}
+function gotPhoto(p){keep();cur.photo=p;draw()}
+function gotVoice(t){keep();cur.title=t.slice(0,80);draw()}
+function openForm(i,stock){
+  const r=D.items[i];
+  cur={until:'',food:'',photo:'',stock:-1,dose:1,...(r?JSON.parse(JSON.stringify(r)):{isNew:true,id:Date.now().toString(36),med:true,title:'',repeat:'daily',days:[],every:2,start:iso(new Date()),before:false,times:['08:00']})};
+  $('ftitle').textContent=r?'রিমাইন্ডার বদলাও':'নতুন রিমাইন্ডার';$('err').textContent='';
+  sure=false;$('del').hidden=!r;$('del').textContent='মুছে ফেলো';
+  $('more').open=cur.repeat!=='daily';
+  $('info').open=!!stock;
+  draw();$('form').hidden=false;$('form').scrollTop=0;if(stock){$('stock').focus();$('stock').select()}
+}
+function save(){
+  keep();const c=cur,bad=(m,d)=>{if(d)$(d).open=true;$('err').textContent=m;$('err').scrollIntoView({block:'center'})};
+  c.title=c.title.trim();c.times.sort();
+  if(!c.title)return bad(c.med?'ওষুধের নাম লেখো।':'কাজটা কী, লেখো।');
+  if(!c.times.length||c.times.includes(''))return bad('সময় ঠিক করো।');
+  if(c.repeat==='weekly'&&!c.days.length)return bad('অন্তত একটা দিন বেছে নাও।','more');
+  if(c.repeat==='every'&&!(Number.isInteger(c.every)&&c.every>=2&&c.every<=365))return bad('২ থেকে ৩৬৫ দিনের মধ্যে লেখো।','more');
+  if((c.repeat==='every'||c.repeat==='once')&&!c.start)return bad('তারিখ ঠিক করো।','more');
+  if(c.repeat==='once'&&new Date(c.start+'T'+c.times[c.times.length-1])<=new Date())return bad('এই সময় পার হয়ে গেছে। সামনের একটা সময় দাও।');
+  if(c.repeat==='daily'||c.repeat==='weekly'){c.start=iso(new Date());c.every=2}
+  if(c.repeat==='once')c.until='';
+  if(c.until&&c.until<[c.start,iso(new Date())].sort()[1])return bad('শেষ দিন আজ বা তার পরের হতে হবে।','more');
+  if(!c.med){c.food='';c.stock=-1;c.dose=1}
+  if(c.stock>9999||c.stock<0&&c.stock!==-1)return bad('কয়টা আছে, ঠিক করে লেখো।','info');
+  if(!(c.dose>0&&c.dose<=20))return bad('প্রতিবার কয়টা খাও, ঠিক করে লেখো।','info');
+  const{isNew,next,low,...o}=c;if(c.repeat==='daily')o.before=false;
+  if(!App.save(JSON.stringify(o)))return bad('সেভ হয়নি। আবার চেষ্টা করো।');
+  $('form').hidden=true;show('all');
+}
+function del(){if(!sure){sure=true;$('del').textContent='আবার চাপ দিলে মুছে যাবে';return}App.del(cur.id);$('form').hidden=true;refresh()}
+function open_(id){refresh();$(id).hidden=false;$(id).scrollTop=0}
+
+// Report: somoy par howa ba tick deya oshudh gulo dhore hishab
+const nowAt=()=>{const n=new Date();return iso(n)+'T'+pad(n.getHours())+':'+pad(n.getMinutes())};
+const meds=n=>{const from=plus(iso(new Date()),1-n),now=nowAt();return D.hist.filter(h=>h.m&&h.at.slice(0,10)>=from&&(h.d||h.at<=now))};
+const pct=l=>Math.round(l.filter(h=>h.d).length*100/l.length);
+function drawRep(){
+  const all=meds(30),w=meds(7),miss=w.filter(h=>!h.d).sort((a,b)=>a.at<b.at?1:-1);
+  if(!all.length){$('report').innerHTML='<div class="card empty" style="margin-top:26px">'+ico('d-rep')+'ওষুধ খাওয়া শুরু হলে এখানে হিসাব দেখা যাবে।</div>';return}
+  $('report').innerHTML=`<div class="card pct"><b>${bn(pct(all))}%</b>গত ৩০ দিনে যত ওষুধ খাওয়া হয়েছে</div><h2>গত ৭ দিন</h2><div class="card bars">`
+    +[6,5,4,3,2,1,0].map(k=>{const d=plus(iso(new Date()),-k),l=w.filter(h=>h.at.startsWith(d)),ok=l.filter(h=>h.d).length;
+      return `<div>${l.length?bn(ok+'/'+l.length):'–'}<i><u style="height:${l.length?ok*100/l.length:0}%"></u></i>${DAYS.find(x=>x[0]===(new Date(d+'T00:00').getDay()||7))[1]}</div>`}).join('')
+    +'</div><h2>বাদ পড়েছে</h2>'+(miss.map(h=>`<div class="card li"><span class="t"><b>${esc(h.t)}</b><small>${when(h.at)}</small></span></div>`).join('')||'<div class="card empty">৭ দিনে একটাও বাদ পড়েনি।</div>');
+}
+const when=at=>new Date(at).toLocaleDateString('bn-BD',{day:'numeric',month:'long'})+', '+hm(at.slice(11,16));
+
+const VIT={bp:['প্রেসার','d-vit'],sugar:['সুগার','d-sugar'],weight:['ওজন','d-weight']}, SUG=[['empty','খালি পেটে'],['after','খাওয়ার ২ ঘণ্টা পর']];
+let vk='bp',vf='empty';
+const vtext=v=>bn(v.k==='bp'?v.a+'/'+v.b:v.k==='sugar'?v.a+' mmol/L':v.a+' কেজি')+(v.k==='sugar'?' ('+SUG.find(x=>x[0]===v.f)[1]+')':'');
+function drawVit(){
+  const num=(id,l,p)=>`<div><label for="${id}">${l}</label><input type="number" id="${id}" step="any" inputmode="decimal" placeholder="${p}"></div>`;
+  $('verr').textContent='';
+  $('vin').innerHTML=vk==='bp'?'<div class="two">'+num('va','উপরেরটা','120')+num('vb','নিচেরটা','80')+'</div>':vk==='sugar'?num('va','সুগার (mmol/L)','6.5')+'<div class="chips" id="vfood"></div>':num('va','ওজন (কেজি)','60');
+  const pick=(id,list,on,fn)=>{chips(id,list,on,fn);for(const[i,b]of[...$(id).children].entries())b.onclick=()=>fn(list[i][0])};
+  pick('vkind',Object.keys(VIT).map(k=>[k,ico(VIT[k][1])+VIT[k][0]]),v=>v===vk,v=>{vk=v;drawVit();drawList()});
+  if(vk==='sugar'){const f=()=>pick('vfood',SUG,v=>v===vf,v=>{vf=v;f()});f()}
+}
+function drawList(){
+  const l=D.vitals.filter(v=>v.k===vk);$('vh').hidden=!l.length;
+  $('vlist').innerHTML=l.map(v=>`<div class="card li"><span class="t"><b>${vtext(v)}</b><small>${when(v.at)}</small></span><button onclick="delVit(this,'${esc(v.id)}')">মুছো</button></div>`).join('');
+}
+function openVit(){drawVit();open_('vit')}
+function saveVit(){
+  const a=+$('va').value,b=vk==='bp'?+$('vb').value:0,ok=vk==='bp'?a>=50&&a<=260&&b>=30&&b<a:vk==='sugar'?a>=1&&a<=40:a>=2&&a<=300;
+  if(!ok){$('verr').textContent='সংখ্যাটা ঠিক মনে হচ্ছে না। আবার দেখে লেখো।';return}
+  App.setVitals(JSON.stringify([{id:Date.now().toString(36),at:nowAt(),k:vk,a,b,f:vf},...D.vitals].slice(0,500)));refresh();drawVit();
+}
+function delVit(b,id){if(!b.sure){b.sure=1;b.textContent='নিশ্চিত?';return}App.setVitals(JSON.stringify(D.vitals.filter(v=>v.id!==id)));refresh()}
+
+const CARD=['ill','alg','who','phone','doc','dphone'];
+function saveCard(){for(const k of CARD)D.card[k]=$('c_'+k).value.trim();App.setCard(JSON.stringify(D.card));$('cdoc').hidden=!D.card.dphone}
+function drawBlood(){$('blood').innerHTML='';for(const g of['A+','A-','B+','B-','AB+','AB-','O+','O-']){const b=document.createElement('button');b.textContent=g;b.setAttribute('aria-pressed',D.card.blood===g);b.onclick=()=>{D.card.blood=D.card.blood===g?'':g;saveCard();drawBlood()};$('blood').append(b)}}
+function openCard(){open_('card');for(const k of CARD)$('c_'+k).value=D.card[k]||'';drawBlood()}
+
+function report(){
+  const c=D.card,l=meds(30),line=(t,v)=>v?[t+': '+v]:[],last=k=>D.vitals.filter(v=>v.k===k).slice(0,5).map(v=>'- '+when(v.at)+': '+vtext(v));
+  const sec=(t,a)=>a.length?['',t,...a]:[];
+  return[(D.name?D.name+' · ':'')+'স্বাস্থ্যের হিসাব, '+day(new Date()),...line('রক্তের গ্রুপ',c.blood),...line('রোগ',c.ill),...line('অ্যালার্জি',c.alg),
+    ...sec('এখন যে ওষুধ চলছে:',D.items.filter(r=>r.med&&r.next).map(r=>'- '+r.title+food(r)+' · '+rule(r))),
+    ...sec('ওষুধ খাওয়া (গত ৩০ দিন):',l.length?[bn(l.length)+' বারের মধ্যে '+bn(l.filter(h=>h.d).length)+' বার ('+bn(pct(l))+'%)']:[]),
+    ...Object.keys(VIT).flatMap(k=>sec(VIT[k][0]+':',last(k)))].join('\n');
+}
+function openSet(){$('name').value=D.name;$('set').hidden=false}
+function goBack(){
+  const s=document.querySelector('.sheet:not([hidden])');if(s){s.hidden=true;refresh();return true}
+  if(tab!=='today'){show('today');return true}
+  return false}
+refresh();
+setInterval(()=>document.hidden||refresh(),60000); // khola thaklei somoy hole botam ashbe
+</script>
+</body>
+</html>
