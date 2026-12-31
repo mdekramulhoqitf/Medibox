@@ -69,7 +69,9 @@ public final class SpeakService extends Service {
         tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
             @Override public void onStart(String u) {
                 began = SystemClock.elapsedRealtime();
-                h.post(() -> { state = "এখন বলছি। না শুনলে অ্যালার্ম ভলিউম বাড়াও।"; h.removeCallbacksAndMessages(null); h.postDelayed(SpeakService.this::stopSelf, 120_000); });
+                h.post(() -> { state = "এখন বলছি। না শুনলে অ্যালার্ম ভলিউম বাড়াও।"; h.removeCallbacksAndMessages(null); h.postDelayed(SpeakService.this::stopSelf, 120_000);
+                    // Voice shuru hoye atke gele (jemon na namano voice, internet nei) chup thakbe na, alarm bajbe.
+                    h.postDelayed(SpeakService.this::ringInstead, 8_000 + 200L * text.length()); });
             }
             @Override public void onDone(String u) {
                 // Puro kotha ek second er kome shesh mane asole kono shobdo hoyni.

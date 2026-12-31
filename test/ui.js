@@ -64,10 +64,10 @@ async function android() {
   const { _android } = require('playwright'), PKG = 'bd.monekoro';
   const sh = c => execFileSync('adb', ['shell', c], { encoding: 'utf8' });
   const clock = async t => { sh(`date ${t}`); await wait(12000); }; // MMDDhhmmYYYY.ss
-  const notes = () => sh('dumpsys notification --noredact').split(/NotificationRecord\(/).filter(x => x.includes(`pkg=${PKG}`) && x.includes('channel=reminders'));
+  const notes = () => sh('dumpsys notification --noredact').split(/NotificationRecord\(/).filter(x => { const l = x.split('\n')[0]; return l.includes(`pkg=${PKG}`) && l.includes('channel=reminders'); });
   const top = () => sh('dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity"');
   fs.mkdirSync('shots', { recursive: true });
-  sh('settings put global auto_time 0'); sh('settings put system time_12_24 12'); sh('date 011009002027.00');
+  sh('settings put global hide_error_dialogs 1'); sh('settings put global auto_time 0'); sh('settings put system time_12_24 12'); sh('date 011009002027.00');
   sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`); sh(`dumpsys deviceidle whitelist +${PKG}`);
   sh(`am start -W -n ${PKG}/.MainActivity`);
   const [dev] = await _android.devices(); assert.ok(dev, 'device nei'); console.log('device', dev.model(), dev.webViews().map(w => w.pkg()));
@@ -88,11 +88,19 @@ async function android() {
   for (let i = 0; i < 25 && !playing; i++) { await wait(1000); seen.add(await p.locator('#said').innerText()); playing = sh('dumpsys audio').split('\n').some(x => /state:started/.test(x) && /USAGE_ALARM/.test(x)); }
   snap('hear'); console.log('ok  porikkha:', [...seen]); assert.ok(playing, 'kono shobdo cholche na'); await p.evaluate(() => goBack());
 
+  // Internet bondho, voice namano nei: tobuo chup thaka jabe na
+  await wait(1000); sh(`am stopservice ${PKG}/.SpeakService`); sh('cmd connectivity airplane-mode enable'); await wait(3000);
+  await p.click('nav button:nth-child(5)'); await p.click('#hear'); const off = new Set();
+  for (let i = 0; i < 40 && ![...off].some(x => /অ্যালার্ম বাজছে/.test(x)); i++) { await wait(1000); off.add(await p.locator('#said').innerText()); }
+  snap('offline'); console.log('ok  internet chara:', [...off]); assert.ok([...off].some(x => /অ্যালার্ম বাজছে|এখন বলছি/.test(x)));
+  assert.ok(sh('dumpsys audio').split('\n').some(x => /state:started/.test(x) && /USAGE_ALARM/.test(x)), 'internet chara kono shobdo nei');
+  sh('cmd connectivity airplane-mode disable'); await p.evaluate(() => goBack());
+
   // Asol alarm: 9:30 er oshudh, app background e
   await p.evaluate(j => App.save(JSON.stringify({ id: 'z', title: 'লোসারটান', med: true, repeat: 'daily', days: [], every: 2, start: '2027-01-10', before: false, times: ['09:30'], until: '', food: 'before', photo: j, stock: 3, dose: 1 })), JPG);
   sh('input keyevent 3');
   await clock('011009292027.55'); let n = notes();
-  assert.equal(n.length, 1, 'alarm e notification ashe ni'); assert.match(n[0], /লোসারটান, খাওয়ার আগে/); assert.match(n[0], /আর ৩টা আছে/); console.log('ok  asol alarm + stock warning');
+  assert.equal(n.length, 1, 'alarm er notification ' + n.length + ' ta:\n' + n.map(x => x.slice(0, 300)).join('\n')); assert.match(n[0], /লোসারটান, খাওয়ার আগে/); assert.match(n[0], /আর ৩টা আছে/); console.log('ok  asol alarm + stock warning');
   for (const [i, hm] of ['0940', '0951', '1002'].entries()) {
     await clock(`0110${hm}2027.30`); n = notes(); assert.match(n[0], /আবার মনে করিয়ে দিচ্ছি/, 'abar bole ni ' + hm);
     const s = sh(`run-as ${PKG} cat shared_prefs/data.xml`), t = /name="tries">([^<]*)</.exec(s)[1].replace(/&quot;/g, '"');
